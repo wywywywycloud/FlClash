@@ -13,7 +13,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const state = {
-    lang: root.lang.startsWith('zh') ? 'zh' : 'en',
+    lang: root.lang.split('-')[0],
     platform: 'android',
     arch: 'x64',
     detected: { platform: null, arch: 'x64', ios: false },
@@ -72,7 +72,7 @@
   }
 
   function locale() {
-    return state.lang === 'zh' ? 'zh-CN' : 'en';
+    return state.lang === 'zh' ? 'zh-CN' : state.lang;
   }
 
   function formatAgo(iso) {
@@ -86,7 +86,9 @@
   }
 
   function formatSize(bytes) {
-    return `${(bytes / 1048576).toFixed(1)} MB`;
+    return new Intl.NumberFormat(locale(), {
+      style: 'unit', unit: 'megabyte', minimumFractionDigits: 1, maximumFractionDigits: 1,
+    }).format(bytes / 1048576);
   }
 
   function goArch(arch) {
@@ -217,12 +219,15 @@
   }
 
   function applyStaticText() {
-    root.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+    root.lang = locale();
     document.title = t('pageTitle');
     $('meta[name="description"]').content = t('pageDescription');
     for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
     for (const node of document.querySelectorAll('[data-i18n-placeholder]')) {
       node.placeholder = t(node.dataset.i18nPlaceholder);
+    }
+    for (const node of document.querySelectorAll('[data-i18n-label]')) {
+      node.setAttribute('aria-label', t(node.dataset.i18nLabel));
     }
     $('#langs').setAttribute('aria-label', t('langGroup'));
     for (const link of $('#langs').children) {

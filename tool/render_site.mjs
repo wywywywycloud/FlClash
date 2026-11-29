@@ -13,6 +13,7 @@ const PAGES = [
   // The head script in index.html keeps the English root from redirecting to zh/ when it sees ?lang=en.
   { lang: 'en', locale: 'en', ogLocale: 'en_US', path: '', toggle: '?lang=en' },
   { lang: 'zh', locale: 'zh-CN', ogLocale: 'zh_CN', path: 'zh/', toggle: 'zh/' },
+  { lang: 'ru', locale: 'ru', ogLocale: 'ru_RU', path: 'ru/', toggle: 'ru/' },
 ];
 
 const sandbox = {};
@@ -86,6 +87,8 @@ function render(page) {
     /(\bplaceholder=")[^"]*("[^>]*data-i18n-placeholder="(\w+)")/g,
     (_, a, b, key) => `${a}${text(key)}${b}`,
   );
+
+  html = html.replace(/(\baria-label=")[^"]*("[^>]*data-i18n-label="(\w+)")/g, (_, a, b, key) => `${a}${text(key)}${b}`);
 
   // With the count in the page, the GitHub link has its final width from the first paint instead of growing when
   // release.json arrives.
